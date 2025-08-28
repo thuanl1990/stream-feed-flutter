@@ -24,8 +24,8 @@ class StreamHttpClient {
   })  : options = options ?? const StreamHttpClientOptions(),
         httpClient = dio ?? Dio() {
     httpClient
-      ..options.receiveTimeout = this.options.receiveTimeout.inMilliseconds
-      ..options.connectTimeout = this.options.connectTimeout.inMilliseconds
+      ..options.receiveTimeout = this.options.receiveTimeout
+      ..options.connectTimeout = this.options.connectTimeout
       ..options.queryParameters = {
         'api_key': apiKey,
         'location': this.options.group,
@@ -33,6 +33,7 @@ class StreamHttpClient {
       ..options.headers = {
         'stream-auth-type': 'jwt',
         'x-stream-client': this.options._userAgent,
+        'Content-Type': 'application/json',
       }
       ..interceptors.addAll([
         if (logger != null && logger.level != Level.OFF)
@@ -50,6 +51,10 @@ class StreamHttpClient {
             },
           ),
       ]);
+
+    // Remove ImplyContentTypeInterceptor to avoid conflicts with Dio v5
+    httpClient.interceptors.removeWhere((interceptor) =>
+        interceptor.runtimeType.toString().contains('ImplyContentType'));
   }
 
   /// Your project Stream Feed api key.
@@ -70,7 +75,7 @@ class StreamHttpClient {
   @visibleForTesting
   final Dio httpClient;
 
-  StreamFeedsNetworkError _parseError(DioError err) {
+  StreamFeedsNetworkError _parseError(DioException err) {
     StreamFeedsNetworkError error;
     // locally thrown dio error
     if (err is StreamFeedsDioError) {
@@ -100,7 +105,7 @@ class StreamHttpClient {
         options: Options(headers: headers?.nullProtected),
       );
       return response;
-    } on DioError catch (error) {
+    } on DioException catch (error) {
       throw _parseError(error);
     }
   }
@@ -117,15 +122,20 @@ class StreamHttpClient {
     CancelToken? cancelToken,
   }) async {
     try {
+      final mergedHeaders = <String, Object?>{
+        if (data != null && data is! FormData)
+          'Content-Type': 'application/json',
+        ...?headers?.nullProtected,
+      };
       final response = await httpClient.post<T>(enrichUrl(path, serviceName),
           queryParameters: queryParameters?.nullProtected,
           data: data,
-          options: Options(headers: headers?.nullProtected),
+          options: Options(headers: mergedHeaders),
           onSendProgress: onSendProgress,
           onReceiveProgress: onReceiveProgress,
           cancelToken: cancelToken);
       return response;
-    } on DioError catch (error) {
+    } on DioException catch (error) {
       throw _parseError(error);
     }
   }
@@ -144,7 +154,7 @@ class StreamHttpClient {
         options: Options(headers: headers?.nullProtected),
       );
       return response;
-    } on DioError catch (error) {
+    } on DioException catch (error) {
       throw _parseError(error);
     }
   }
@@ -158,14 +168,19 @@ class StreamHttpClient {
     Map<String, Object?>? headers,
   }) async {
     try {
+      final mergedHeaders = <String, Object?>{
+        if (data != null && data is! FormData)
+          'Content-Type': 'application/json',
+        ...?headers?.nullProtected,
+      };
       final response = await httpClient.patch<T>(
         enrichUrl(path, serviceName),
         queryParameters: queryParameters?.nullProtected,
         data: data,
-        options: Options(headers: headers?.nullProtected),
+        options: Options(headers: mergedHeaders),
       );
       return response;
-    } on DioError catch (error) {
+    } on DioException catch (error) {
       throw _parseError(error);
     }
   }
@@ -179,14 +194,19 @@ class StreamHttpClient {
     Map<String, Object?>? headers,
   }) async {
     try {
+      final mergedHeaders = <String, Object?>{
+        if (data != null && data is! FormData)
+          'Content-Type': 'application/json',
+        ...?headers?.nullProtected,
+      };
       final response = await httpClient.put<T>(
         enrichUrl(path, serviceName),
         queryParameters: queryParameters?.nullProtected,
         data: data,
-        options: Options(headers: headers?.nullProtected),
+        options: Options(headers: mergedHeaders),
       );
       return response;
-    } on DioError catch (error) {
+    } on DioException catch (error) {
       throw _parseError(error);
     }
   }
@@ -210,7 +230,7 @@ class StreamHttpClient {
           onReceiveProgress: onReceiveProgress,
           cancelToken: cancelToken);
       return response;
-    } on DioError catch (error) {
+    } on DioException catch (error) {
       throw _parseError(error);
     }
   }

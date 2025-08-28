@@ -64,10 +64,11 @@ void main() {
     group('files', () {
       test('cancel', () async {
         when(() => mockFiles.upload(audioAttachment,
-            cancelToken: mockCancelToken,
-            onSendProgress: any(named: 'onSendProgress'))).thenThrow(DioError(
+                cancelToken: mockCancelToken,
+                onSendProgress: any(named: 'onSendProgress')))
+            .thenThrow(DioException(
           requestOptions: RequestOptions(path: ''),
-          type: DioErrorType.cancel,
+          type: DioExceptionType.cancel,
         ));
         final bloc = UploadController(mockClient)
           ..cancelMap = {audioAttachment: mockCancelToken};
@@ -205,10 +206,11 @@ void main() {
     group('images', () {
       test('cancel', () async {
         when(() => mockImages.upload(attachment,
-            cancelToken: mockCancelToken,
-            onSendProgress: any(named: 'onSendProgress'))).thenThrow(DioError(
+                cancelToken: mockCancelToken,
+                onSendProgress: any(named: 'onSendProgress')))
+            .thenThrow(DioException(
           requestOptions: RequestOptions(path: ''),
-          type: DioErrorType.cancel,
+          type: DioExceptionType.cancel,
         ));
         final bloc = UploadController(mockClient)
           ..cancelMap = {attachment: mockCancelToken};

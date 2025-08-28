@@ -9,9 +9,8 @@ import 'package:stream_feed_example/home.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  const _key = String.fromEnvironment('key');
 
-  final client = StreamFeedClient(_key);
+  final client = StreamFeedClient('4d7rjy6hbvd4', appId: '1415684');
 
   runApp(
     MyApp(
@@ -105,7 +104,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     },
                     style: ElevatedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(horizontal: 4),
-                      primary: Colors.white,
+                      backgroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(24),
                       ),
